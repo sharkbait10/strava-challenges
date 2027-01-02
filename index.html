@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Challenges</title>
+<meta name="description" content="Strava challenges: active, upcoming and recently ended.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Challenges">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#242428;--ink2:#3B3B43;--muted:#6D6D78;--line:#E6E6EB;--ground:#F4F4F6;--card:#FFFFFF;
+--orange:#FC4C02;--orange-ink:#D43F02;--orange-tint:#FFEDE5;--orange-dark:#A33100;
+--green:#17683F;--green-tint:#E3F4EC;--purple:#5B2E9E;--purple-tint:#F1EAFB;--blue:#1F4FB8;--blue-tint:#E6F0FF;--grey-tint:#EFEFF2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--orange-ink)}
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 0 var(--line);padding:calc(18px + env(safe-area-inset-top)) 20px 14px;display:flex;flex-direction:column;gap:14px}
+.brand{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--orange-ink);letter-spacing:.08em;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--orange);animation:pulse 1.8s ease-in-out infinite}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-family:Barlow,Inter,sans-serif;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.updated{margin:0 0 4px;font-size:12px;color:var(--muted);text-align:right}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;background:var(--grey-tint);border-radius:14px}
+.slider{position:absolute;top:4px;left:4px;width:calc((100% - 8px)/3);height:calc(100% - 8px);border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(36,36,40,.14);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.tab{position:relative;min-height:44px;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:color .2s}
+.tab[aria-selected=true]{color:var(--ink)}
+.count{display:inline-block;min-width:20px;margin-left:2px;padding:1px 6px;border-radius:99px;background:#E1E1E6;color:var(--ink2);font-size:11px}
+.tab[aria-selected=true] .count{background:var(--orange);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid #E1E1E6;background:#fff;color:var(--ink2);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--orange);background:var(--orange-tint);color:var(--orange-dark);font-weight:700}
+.newline{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--orange-dark)}
+main{flex:1;padding:16px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(36,36,40,.06),0 4px 14px rgba(36,36,40,.05);overflow:hidden;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.card.faded{opacity:.85}
+.card-main{display:flex;flex-direction:column;gap:10px;width:100%;padding:16px 16px 14px;border:0;background:transparent;text-align:left;cursor:pointer}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.new{padding:3px 8px;border-radius:6px;background:var(--orange);color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.right{display:inline-flex;align-items:center;gap:6px}
+h2{margin:2px 0 0;font-family:Barlow,Inter,sans-serif;font-size:21px;line-height:1.15;font-weight:700}
+.goal{margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta .place{color:var(--purple);font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;width:100%;font-size:12px;font-weight:600;color:var(--muted)}
+.track{flex:1;height:4px;border-radius:99px;background:var(--grey-tint);overflow:hidden}
+.fill{display:block;height:100%;border-radius:99px;background:#B8B8C0;transform-origin:left center;animation:grow .8s cubic-bezier(.2,.8,.2,1) .15s both}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 14px;border-top:1px solid #F0F0F3;font-size:13px;color:var(--muted)}
+.foot span{display:inline-flex;align-items:center;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:99px;background:var(--orange-ink);color:#fff;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(252,76,2,.35);transition:transform .15s}
+.btn:active,.card-main:active,.chip:active,.back:active{transform:scale(.97)}
+.btn.big{display:flex;min-height:54px;font-size:16px}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.empty{margin:48px 12px;text-align:center}
+.empty b{display:block;font-family:Barlow,Inter,sans-serif;font-size:22px}
+.note{margin:6px 8px 0;text-align:center;font-size:12px;line-height:1.5;color:var(--muted)}
+.detail{background:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;animation:slide .32s cubic-bezier(.2,.8,.2,1) both}
+.detail-top{padding:calc(12px + env(safe-area-inset-top)) 12px 4px}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 14px 0 6px;border:0;border-radius:99px;background:var(--ground);font-size:15px;font-weight:600;cursor:pointer}
+.detail-body{flex:1;padding:10px 20px 24px;display:flex;flex-direction:column;gap:22px}
+.detail h1{font-size:30px;line-height:1.1}
+.by{margin:0;font-size:14px;color:var(--muted)}
+.box{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#F7F7F9}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dt{font-size:12px;font-weight:600;color:var(--muted)}
+dd{margin:2px 0 0;font-family:Barlow,Inter,sans-serif;font-size:19px;font-weight:700}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec h3{margin:0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.sec p{margin:0;font-size:16px;line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.act{padding:7px 13px;border-radius:99px;background:var(--ground);font-size:14px;font-weight:600;color:var(--ink2)}
+.seg{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--purple-tint);color:#2E1752;text-decoration:none}
+.seg-icon{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#fff;color:var(--purple)}
+.seg b{display:block;font-size:15px}
+.seg small{font-size:13px;color:#4A3570}
+.cta{position:sticky;bottom:0;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 #EDEDF0}
+.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:99px;background:var(--ground);cursor:pointer}
+.bell .bdot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:99px;border:2px solid var(--ground)}
+.banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#FDEBEC;color:#7D1A21;font-size:14px;font-weight:600;text-decoration:none}
+.status{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{position:relative;padding-left:36px;font-size:15px;line-height:1.5}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:99px;background:var(--orange-tint);color:var(--orange-dark);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.code{width:100%;height:96px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink2);background:#FAFAFB;resize:none}
+.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.fill.mine{background:var(--orange);height:100%}
+.fill.done{background:#1E8A52}
+.track.big{flex:none;display:block;width:100%;height:8px}
+.mine-label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;width:100%}
+.state{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:700}
+.unlock{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:var(--orange-tint)}
+.unlock p{margin:0;font-size:14px;line-height:1.45;color:#7A2500}
+.unlock form{display:flex;gap:8px}
+.unlock input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid #F3B79C;border-radius:10px;font-size:16px;background:#fff}
+.unlock button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--orange-ink);color:#fff;font-weight:700;cursor:pointer}
+.joinrow{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green)}
+.toggles{display:flex;flex-wrap:wrap;gap:4px 18px}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:36px;border:0;background:transparent;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.sw{display:inline-flex;align-items:center;width:40px;height:24px;padding:3px;border-radius:99px;background:#B8B8C0;transition:background .2s}
+.sw i{width:18px;height:18px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.toggle[aria-pressed=true] .sw{background:var(--orange)}
+.toggle[aria-pressed=true] .sw i{transform:translateX(16px)}
+.error{margin:40px 16px;padding:16px;border-radius:14px;background:var(--orange-tint);color:#7A2500}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><p class="note" style="margin-top:40vh">Loading challenges…</p></div>
+<script>
+(function () {
+  'use strict';
+  var DAY = 86400000;
+  var ICON = {
+    pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+    any: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    run: '<circle cx="14.5" cy="4.5" r="1.8"/><path d="M7 21l3.5-6.5 3 2.5v4.5M5.5 11.5L9 8h5l2.5 4 3 1M10.5 14.5L9.5 10"/>',
+    ride: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9.5 9h6l3 7.5M9.5 9l3 7.5M13.5 5.5h2.5"/>',
+    walk: '<circle cx="12" cy="4.5" r="1.8"/><path d="M9 21l2.2-6.5L9 11.5l1.2-3.7 3.8 2 2 3M11.2 14.5l2.3 2.2V21"/>',
+    other: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M16 5.5a3 3 0 0 1 0 5.5M18 14.8c1.4.6 2.3 2 2.6 4.2"/>',
+    out: '<path d="M7 17L17 7M9 7h8v8"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+  var KIND = {
+    pin: ['Segment', 'var(--purple-tint)', 'var(--purple)'],
+    any: ['Any sport', 'var(--grey-tint)', 'var(--ink2)'],
+    ride: ['Cycling', 'var(--blue-tint)', 'var(--blue)'],
+    walk: ['Walking', 'var(--green-tint)', 'var(--green)'],
+    run: ['Running', 'var(--orange-tint)', 'var(--orange-dark)'],
+    other: ['Challenge', 'var(--grey-tint)', 'var(--ink2)']
+  };
+  var CHIPS = [['all', 'All'], ['Run', 'Running'], ['Walk', 'Walking'], ['Ride', 'Cycling'], ['segment', 'Segments']];
+  var TABS = [['active', 'Active'], ['upcoming', 'Upcoming'], ['ended', 'Ended']];
+
+  var root = document.getElementById('app');
+  var state = { tab: 'active', filter: 'all' };
+  var items = [], generated = null, lastVisit = null, pushInfo = {}, accountInfo = {};
+  var privBlob = null, priv = null;
+
+  function icon(name, size, width) {
+    return '<svg aria-hidden="true" width="' + (size || 15) + '" height="' + (size || 15) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (width || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + '</svg>';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function store(key, value) { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; } }
+  function day(iso) { if (!iso) return null; var p = String(iso).slice(0, 10).split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function parseStarts(text) { var t = text && Date.parse(text + ' UTC'); return t ? day(new Date(t).toISOString()) : null; }
+  function fmt(ms) { return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+  function kindOf(c) {
+    var a = c.activities;
+    if (c.segments && c.segments.length) return 'pin';
+    if (!a || !a.length) return 'other';
+    if (a.length > 8) return 'any';
+    var has = function (x) { return a.indexOf(x) !== -1; };
+    if (has('Ride') && !has('Run')) return 'ride';
+    if (has('Walk') && !has('Run')) return 'walk';
+    return has('Run') ? 'run' : 'other';
+  }
+
+  function prepare(raw, today) {
+    var start = day(raw.start_date) || parseStarts(raw.starts);
+    var end = day(raw.end_date);
+    var c = Object.assign({}, raw, { start: start, end: end, kind: kindOf(raw) });
+    if (end !== null && end < today) {
+      c.status = 'ended';
+      var ago = Math.round((today - end) / DAY);
+      c.countdown = ago === 1 ? 'Ended yesterday' : 'Ended ' + plural(ago, 'day') + ' ago';
+    } else if (start !== null && start > today) {
+      c.status = 'upcoming';
+      var until = Math.round((start - today) / DAY);
+      c.countdown = until === 1 ? 'Starts tomorrow' : 'Starts in ' + until + ' days';
+    } else {
+      c.status = 'active';
+      if (end !== null) {
+        var left = Math.round((end - today) / DAY);
+        c.countdown = left === 0 ? 'Last day' : plural(left, 'day') + ' left';
+        c.urgent = left <= 3;
+        if (start !== null) {
+          var total = Math.round((end - start) / DAY) + 1;
+          var done = Math.min(total, Math.max(1, Math.round((today - start) / DAY) + 1));
+          c.pct = Math.round(done / total * 100);
+          c.dayLabel = 'Day ' + done + ' of ' + total;
+        }
+      } else {
+        c.countdown = 'Running now';
+      }
+    }
+    c.dates = start !== null && end !== null ? fmt(start) + ' – ' + fmt(end) : start !== null ? 'From ' + fmt(start) : 'Dates on Strava';
+    var acts = c.activities || [];
+    c.actsShort = !acts.length ? 'See Strava' : acts.length > 8 ? 'Any sport' : acts.length <= 2 ? acts.join(', ') : acts.slice(0, 2).join(', ') + ' +' + (acts.length - 2);
+    c.isNew = lastVisit && raw.first_seen && raw.first_seen > lastVisit;
+    c.segs = (c.segments || []).map(function (s) {
+      var parts = String(s.label || '').split(' · ');
+      return { url: 'https://www.strava.com/segments/' + s.id, name: parts[0] || 'Segment', kind: parts[1] || '', place: parts[2] || '' };
+    });
+    return c;
+  }
+
+  function matches(c) {
+    var f = state.filter;
+    if (f === 'all') return true;
+    if (f === 'segment') return c.kind === 'pin';
+    return (c.activities || []).indexOf(f) !== -1;
+  }
+
+  function countPill(c) {
+    var bg = c.urgent ? 'var(--orange-tint)' : c.status === 'upcoming' ? 'var(--blue-tint)' : 'var(--grey-tint)';
+    var fg = c.urgent ? 'var(--orange-dark)' : c.status === 'upcoming' ? 'var(--blue)' : 'var(--ink2)';
+    return '<span class="pill" style="background:' + bg + ';color:' + fg + '">' + esc(c.countdown) + '</span>';
+  }
+  function kindPill(c) {
+    var k = KIND[c.kind];
+    return '<span class="pill" style="background:' + k[1] + ';color:' + k[2] + ';padding-left:8px">' + icon(c.kind, 14, 2.2) + k[0] + '</span>';
+  }
+  function people(n) {
+    if (typeof n !== 'number') return '';
+    return n >= 100000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n);
+  }
+
+  // ---- your own status (encrypted section) ---------------------------
+  function b64(s) { var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function toB64(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+  var KEY_STORE = function () { return 'privKey:' + (privBlob && privBlob.salt); };
+
+  function deriveKey(pass) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(privBlob.salt), iterations: privBlob.iter, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+    });
+  }
+  function decryptWith(key) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(privBlob.iv) }, key, b64(privBlob.ct)).then(function (pt) {
+      return JSON.parse(new TextDecoder().decode(pt));
+    });
+  }
+  function unlockWithStoredKey() {
+    var raw = store(KEY_STORE());
+    if (!privBlob || !raw || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+    return crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt']).then(decryptWith).then(function (data) {
+      applyPrivate(data); return true;
+    }).catch(function () { return false; });
+  }
+  function unlock(pass) {
+    state.unlockError = null; state.unlocking = true; render();
+    var key;
+    deriveKey(pass).then(function (k) { key = k; return decryptWith(k); }).then(function (data) {
+      return crypto.subtle.exportKey('raw', key).then(function (raw) { store(KEY_STORE(), toB64(raw)); return data; });
+    }).then(function (data) { state.unlocking = false; applyPrivate(data); render(); }).catch(function () {
+      state.unlocking = false; state.unlockError = 'That passphrase didn\'t work.'; render();
+    });
+  }
+  function lock() { try { localStorage.removeItem(KEY_STORE()); } catch (e) {} priv = null; items.forEach(function (c) { c.me = null; }); }
+
+  function applyPrivate(data) {
+    priv = data;
+    var joined = {}; (data.joined || []).forEach(function (id) { joined[id] = true; });
+    items.forEach(function (c) {
+      var rec = (data.mine || {})[String(c.id)] || null;
+      var me = { joined: !!joined[c.id], rec: rec, done: !!(rec && rec.completed) };
+      if (rec && typeof rec.fraction === 'number') me.pct = Math.round(rec.fraction * 100);
+      var left = rec && rec.left && rec.left.replace(/[-:\s]/g, '') ? rec.left : '';
+      me.label = [left, me.pct != null ? me.pct + '%' : ''].filter(Boolean).join(' · ');
+      // For ended challenges only claim what we know: not being in the list
+      // can just mean it ended before tracking started.
+      me.outcome = c.status !== 'ended' ? null : me.done ? 'done' : me.joined && rec ? 'missed' : me.joined ? 'joined' : null;
+      c.me = me;
+    });
+  }
+
+  function myBar(c, delay) {
+    var me = c.me;
+    if (!me || !me.joined || c.status === 'upcoming') return '';
+    if (me.done) return '<div class="bar"><span class="track"><span class="fill done" style="width:100%;animation-delay:' + delay + '"></span></span><span style="color:var(--green);font-weight:700">' + icon('check', 13, 3) + ' Completed' + (me.rec && me.rec.left ? ' · ' + esc(me.rec.left) : '') + '</span></div>';
+    if (c.status === 'active' && me.pct != null) return '<div style="display:flex;flex-direction:column;gap:6px;width:100%"><div class="mine-label"><span style="color:var(--orange-dark)">Your progress</span><span>' + esc(me.label) + '</span></div><span class="track big" style="background:var(--orange-tint)"><span class="fill mine" style="width:' + me.pct + '%;animation-delay:' + delay + '"></span></span></div>';
+    return '';
+  }
+  function myState(c) {
+    var me = c.me;
+    if (!me) return '';
+    if (me.done) return '<span class="state" style="background:#1E8A52;color:#fff">' + icon('check', 15, 2.6) + 'Completed</span>';
+    if (me.outcome === 'missed') return '<span class="state" style="background:#FDEBEC;color:#A1262E">Not completed</span>';
+    if (me.joined) return '<span class="state" style="background:var(--green-tint);color:var(--green)">' + icon('check', 15, 2.6) + 'Joined</span>';
+    return '';
+  }
+
+  function card(c, i) {
+    var h = '<article class="card' + (c.status === 'ended' ? ' faded' : '') + '" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">';
+    h += '<button class="card-main" data-open="' + c.id + '" aria-label="Details for ' + esc(c.title) + '">';
+    h += '<div class="row">' + kindPill(c) + '<span class="right">' + (c.isNew ? '<span class="new">New</span>' : '') + countPill(c) + '</span></div>';
+    h += '<h2>' + esc(c.title) + '</h2>';
+    if (c.goal || c.description) h += '<p class="goal">' + esc(c.goal || c.description) + '</p>';
+    h += '<div class="meta"><span>' + icon('cal') + esc(c.dates) + '</span><span>' + icon('any') + esc(c.actsShort) + '</span>';
+    c.segs.forEach(function (s) { if (s.place) h += '<span class="place">' + icon('pin') + esc(s.place) + '</span>'; });
+    h += '</div>';
+    var delay = Math.min(i, 8) * 60 + 'ms', mine = myBar(c, delay);
+    if (mine) h += mine;
+    else if (c.status === 'active' && c.pct) {
+      h += '<div class="bar"><span class="track"><span class="fill" style="width:' + c.pct + '%;animation-delay:' + delay + '"></span></span>' + esc(c.dayLabel) + '</div>';
+    }
+    h += '</button><div class="foot"><span>' + (people(c.participants) ? icon('users') + people(c.participants) + ' taking part' : '') + '</span>';
+    var st = myState(c);
+    h += st || '<a class="btn" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.status === 'ended' ? 'View on Strava' : 'Open in Strava') + icon('out', 14, 2.2) + '</a>';
+    h += '</div></article>';
+    return h;
+  }
+
+  function list() {
+    if (state.hideSegments && state.filter === 'segment') state.filter = 'all';
+    var shown = items.filter(function (c) {
+      return matches(c) && !(state.hideSegments && c.kind === 'pin')
+        && !(state.hideJoined && c.me && c.me.joined && c.status !== 'ended');
+    });
+    var groups = { active: [], upcoming: [], ended: [] };
+    shown.forEach(function (c) { groups[c.status].push(c); });
+    groups.upcoming.sort(function (a, b) { return (a.start || 0) - (b.start || 0); });
+    groups.ended.sort(function (a, b) { return (b.end || 0) - (a.end || 0); });
+    var idx = TABS.map(function (t) { return t[0]; }).indexOf(state.tab);
+    var newCount = items.filter(function (c) { return c.isNew && c.status !== 'ended'; }).length;
+
+    var h = '<header><div class="top"><div><p class="brand"><span class="dot" aria-hidden="true"></span>Challenge watcher</p><h1>Challenges</h1></div>';
+    var dot = pushInfo.status === 'expired' ? '#D92D20' : pushInfo.status === 'ok' ? '' : pushInfo.vapid_public_key ? 'var(--orange)' : '';
+    h += '<div class="top-right"><button class="bell" data-go="notifications" aria-label="Notification settings">' + icon('bell', 22, 2) + (dot ? '<span class="bdot" style="background:' + dot + '"></span>' : '') + '</button>';
+    h += '<p class="updated">Updated ' + esc(updatedLabel()) + '</p></div></div>';
+    h += '<div class="tabs" role="tablist" aria-label="Challenge status"><span class="slider" aria-hidden="true" style="transform:translateX(' + idx * 100 + '%)"></span>';
+    TABS.forEach(function (t) {
+      h += '<button class="tab" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === state.tab) + '">' + t[1] + ' <span class="count">' + groups[t[0]].length + '</span></button>';
+    });
+    h += '</div><div class="chips" aria-label="Show challenges where">';
+    CHIPS.forEach(function (c) {
+      if (c[0] === 'segment' && state.hideSegments) return;
+      h += '<button class="chip" data-filter="' + c[0] + '" aria-pressed="' + (c[0] === state.filter) + '">' + c[1] + '</button>';
+    });
+    h += '</div>';
+    if (pushInfo.status === 'expired') h += '<a class="banner" href="#notifications">' + icon('bell', 18, 2) + 'Notifications stopped working. Tap to turn them on again.</a>';
+    if (accountInfo.status === 'expired') h += '<p class="banner" style="background:var(--orange-tint);color:#7A2500">' + icon('bell', 18, 2) + 'Progress updates paused: the Strava login expired. Save a fresh STRAVA_COOKIE secret.</p>';
+    if (privBlob && !priv) {
+      h += '<div class="unlock"><p>' + icon('check', 15, 2.4) + ' <b>See your joined, completed and progress.</b> It\'s encrypted on this page; enter your passphrase once on this device.</p>';
+      h += '<form data-unlock><input type="password" name="pass" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase" required><button type="submit">' + (state.unlocking ? 'Unlocking…' : 'Unlock') + '</button></form>';
+      if (state.unlockError) h += '<p style="color:#A1262E;font-weight:600">' + esc(state.unlockError) + '</p>';
+      h += '</div>';
+    }
+    if (priv) {
+      var live = items.filter(function (c) { return c.status !== 'ended'; });
+      var jc = live.filter(function (c) { return c.me && c.me.joined; }).length;
+      h += '<p class="joinrow">' + icon('check', 16, 2.4) + ' Joined ' + jc + ' of ' + live.length + '</p>';
+    }
+    var segHidden = state.hideSegments ? items.filter(function (c) { return c.kind === 'pin' && c.status === state.tab; }).length : 0;
+    h += '<div class="toggles"><button class="toggle" data-hide-seg aria-pressed="' + !!state.hideSegments + '">Hide segments' + (segHidden ? ' (' + segHidden + ')' : '') + ' <span class="sw" aria-hidden="true"><i></i></span></button>';
+    if (priv) h += '<button class="toggle" data-hide aria-pressed="' + !!state.hideJoined + '">Hide joined <span class="sw" aria-hidden="true"><i></i></span></button>';
+    h += '</div>';
+    if (newCount) h += '<p class="newline"><span class="new">New</span>' + plural(newCount, 'challenge') + ' since your last visit</p>';
+    h += '</header><main>';
+    var rows = groups[state.tab];
+    if (!rows.length) h += '<div class="empty"><b>All caught up</b><p class="note">Nothing here matches this filter.</p></div>';
+    rows.forEach(function (c, i) { h += card(c, i); });
+    h += '<p class="note">' + (state.tab === 'ended' ? 'Challenges that ended in the last 30 days.' : 'Ended challenges move to the Ended tab. Join and leave on Strava.') + '</p></main>';
+    return h;
+  }
+
+  function detail(c) {
+    var h = '<div class="detail"><div class="detail-top"><button class="back" data-back>' + icon('back', 22, 2.2) + 'Challenges</button></div><div class="detail-body">';
+    h += '<div style="display:flex;flex-direction:column;gap:10px"><div class="right" style="flex-wrap:wrap">' + kindPill(c) + countPill(c) + '</div>';
+    h += '<h1>' + esc(c.title) + '</h1>' + (c.club ? '<p class="by">by <strong style="color:var(--ink)">' + esc(c.club) + '</strong></p>' : '') + '</div>';
+    h += '<div class="box"><dl><div><dt>Dates</dt><dd>' + esc(c.dates) + '</dd></div><div><dt>Taking part</dt><dd>' + (typeof c.participants === 'number' ? c.participants.toLocaleString('en-US') : '—') + '</dd></div></dl>';
+    if (c.status === 'active' && c.pct) h += '<div class="bar"><span class="track" style="height:6px"><span class="fill" style="width:' + c.pct + '%"></span></span>' + esc(c.dayLabel) + '</div>';
+    var mb = myBar(c, '0ms');
+    if (mb) h += mb;
+    h += '</div>';
+    var me = c.me;
+    if (me) {
+      var msg = me.done ? ['#1E8A52', '#fff', 'You completed it!' + (me.rec && me.rec.left ? ' ' + me.rec.left : '')]
+        : me.outcome === 'missed' ? ['#FDEBEC', '#7D1A21', 'You joined but didn\'t complete this one.']
+        : me.joined ? ['var(--green-tint)', '#0F4D2E', 'You joined this challenge.' + (me.label && !me.done ? ' You\'re at ' + me.label + '.' : '')]
+        : c.status === 'ended' ? null
+        : ['var(--ground)', 'var(--ink2)', 'You haven\'t joined this challenge yet.'];
+      if (msg) h += '<p class="status" style="background:' + msg[0] + ';color:' + msg[1] + '">' + esc(msg[2]) + '</p>';
+    }
+    if (c.goal) h += '<section class="sec"><h3>Goal</h3><p style="font-size:17px;font-weight:500">' + esc(c.goal) + '</p></section>';
+    var sameAsReward = c.reward && c.description && c.reward.indexOf(c.description.slice(0, 30)) === 0;
+    if (c.description && c.description !== c.goal && !sameAsReward) h += '<section class="sec"><h3>About</h3><p>' + esc(c.description) + '</p></section>';
+    var acts = c.activities || [];
+    if (acts.length) {
+      h += '<section class="sec"><h3>Activities that count</h3>';
+      if (acts.length > 8) h += '<p style="font-size:15px">Any of ' + acts.length + ' activity types.</p>';
+      else h += '<div class="acts">' + acts.map(function (a) { return '<span class="act">' + esc(a) + '</span>'; }).join('') + '</div>';
+      h += '</section>';
+    }
+    if (c.segs.length) {
+      h += '<section class="sec"><h3>Segment</h3>';
+      c.segs.forEach(function (s) {
+        h += '<a class="seg" href="' + esc(s.url) + '" target="_blank" rel="noopener"><span class="seg-icon">' + icon('pin', 22) + '</span><span style="flex:1;min-width:0"><b>' + esc(s.name) + '</b><small>' + esc([s.kind, s.place].filter(Boolean).join(' · ')) + '</small></span>' + icon('out', 18, 2) + '</a>';
+      });
+      h += '</section>';
+    }
+    if (c.reward) h += '<section class="sec"><h3>Reward</h3><p style="font-size:15px">' + esc(c.reward) + '</p></section>';
+    var joinedAlready = c.me && c.me.joined;
+    var ctaText = c.status === 'ended' ? 'View on Strava' : joinedAlready ? 'View progress on Strava' : 'Open in Strava to join';
+    h += '</div><div class="cta"><a class="btn big' + (c.status === 'ended' || joinedAlready ? ' ghost' : '') + '" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + ctaText + icon('out', 16, 2.2) + '</a></div></div>';
+    return h;
+  }
+
+  function updatedLabel() {
+    if (!generated) return '';
+    var d = new Date(generated), now = new Date();
+    var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === now.toDateString() ? 'today ' + time : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + time;
+  }
+
+  // ---- notifications -------------------------------------------------
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+  function b64ToBytes(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(s + '==='.slice((s.length + 3) % 4));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function enablePush() {
+    state.pushError = null;
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Notifications were blocked.' : 'Permission was not given.');
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (old) {
+        return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(pushInfo.vapid_public_key) });
+      });
+    }).then(function (sub) {
+      state.sub = JSON.stringify(sub);
+      render();
+    }).catch(function (err) {
+      state.pushError = err.message || String(err);
+      render();
+    });
+  }
+
+  function statusLine() {
+    var s = pushInfo.status;
+    if (s === 'ok') return ['var(--green-tint)', 'var(--green)', 'Working. Last notification sent ' + (pushInfo.last_ok ? new Date(pushInfo.last_ok).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'recently') + '.'];
+    if (s === 'expired') return ['#FDEBEC', '#7D1A21', 'Stopped working: this device no longer accepts them. Turn them on again below and save the new code.'];
+    if (s === 'unknown') return ['var(--blue-tint)', 'var(--blue)', 'Code saved. The next daily run sends a confirmation.'];
+    return ['var(--grey-tint)', 'var(--ink2)', 'Not set up yet.'];
+  }
+
+  function notifPage() {
+    var h = '<div class="detail"><div class="detail-top"><button class="back" data-back>' + icon('back', 22, 2.2) + 'Challenges</button></div><div class="detail-body">';
+    h += '<h1>Notifications</h1>';
+    var st = statusLine();
+    h += '<p class="status" style="background:' + st[0] + ';color:' + st[1] + '">' + esc(st[2]) + '</p>';
+    if (!pushInfo.vapid_public_key) {
+      h += '<p class="note" style="text-align:left">Push isn\'t configured on the server yet.</p>';
+    } else if (isIOS && !standalone) {
+      h += '<section class="sec"><h3>First, install the app</h3><ol class="steps">';
+      h += '<li>Tap the <b>Share</b> button in Safari\'s toolbar.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Challenges</b> from your Home Screen and come back to this page.</li></ol></section>';
+      h += '<p class="note" style="text-align:left">iPhone only allows notifications for web apps opened from the Home Screen.</p>';
+    } else if (!pushSupported) {
+      h += '<p class="note" style="text-align:left">This browser can\'t receive push notifications.</p>';
+    } else if (Notification.permission === 'denied') {
+      h += '<p class="status" style="background:#FDEBEC;color:#7D1A21">Notifications are blocked for this app. On iPhone: Settings → Notifications → Challenges → Allow Notifications. Then come back here.</p>';
+    } else if (!state.sub) {
+      h += '<section class="sec"><p>Get a notification when a new challenge appears, and tap it to open the challenge here.</p></section>';
+      h += '<button class="btn big" data-enable style="border:0;width:100%;cursor:pointer">' + icon('bell', 18, 2.2) + 'Turn on notifications</button>';
+    } else {
+      var repo = pushInfo.repo || 'your watcher repo';
+      var url = pushInfo.repo ? 'https://github.com/' + pushInfo.repo + '/settings/secrets/actions' : '';
+      h += '<section class="sec"><h3>Finish setup</h3><ol class="steps">';
+      h += '<li>Notifications are allowed on this device ✓</li>';
+      h += '<li>Copy this code:<textarea class="code" readonly id="subcode">' + esc(state.sub) + '</textarea><button class="btn2" data-copy style="margin-top:8px">' + (state.copied ? 'Copied ✓' : 'Copy code') + '</button></li>';
+      h += '<li>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Open the GitHub secrets page</a>' : 'Open the GitHub secrets page of ' + esc(repo)) + ', tap <b>New repository secret</b> (or edit the existing one), name it <b>PUSH_SUBSCRIPTIONS</b>, paste the code and save.</li>';
+      h += '<li>The next daily run sends <b>“Notifications are on ✓”</b> to this device.</li></ol></section>';
+      h += '<p class="note" style="text-align:left">If you turn notifications off and on again, the code changes and needs saving again.</p>';
+    }
+    if (state.pushError) h += '<p class="status" style="background:#FDEBEC;color:#7D1A21">' + esc(state.pushError) + '</p>';
+    if (priv) h += '<section class="sec"><h3>Your data on this device</h3><p style="font-size:15px">Your joined and progress status is unlocked here.</p><button class="btn2" data-lock>Lock (forget passphrase)</button></section>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function render() {
+    if (location.hash === '#notifications') { root.innerHTML = notifPage(); window.scrollTo(0, 0); return; }
+    var m = /^#c-(\d+)$/.exec(location.hash);
+    var sel = m && items.filter(function (c) { return String(c.id) === m[1]; })[0];
+    root.innerHTML = sel ? detail(sel) : list();
+    if (sel) window.scrollTo(0, 0);
+  }
+
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-open],[data-tab],[data-filter],[data-back],[data-go],[data-enable],[data-copy],[data-hide],[data-hide-seg],[data-lock]');
+    if (!t) return;
+    if (t.hasAttribute('data-hide-seg')) { state.hideSegments = !state.hideSegments; store('hideSegments', state.hideSegments ? '1' : '0'); render(); return; }
+    if (t.hasAttribute('data-hide')) { state.hideJoined = !state.hideJoined; store('hideJoined', state.hideJoined ? '1' : ''); render(); return; }
+    if (t.hasAttribute('data-lock')) { lock(); location.hash = ''; render(); return; }
+    if (t.dataset.go) { state.scroll = window.scrollY; location.hash = t.dataset.go; return; }
+    if (t.hasAttribute('data-enable')) { enablePush(); return; }
+    if (t.hasAttribute('data-copy')) {
+      var done = function () { state.copied = true; render(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(state.sub).then(done, function () { document.getElementById('subcode').select(); });
+      else { document.getElementById('subcode').select(); document.execCommand('copy'); done(); }
+      return;
+    }
+    if (t.dataset.open) { state.scroll = window.scrollY; location.hash = 'c-' + t.dataset.open; return; }
+    if (t.hasAttribute('data-back')) { history.length > 1 ? history.back() : (location.hash = ''); return; }
+    if (t.dataset.tab) state.tab = t.dataset.tab;
+    if (t.dataset.filter) state.filter = t.dataset.filter;
+    render();
+    window.scrollTo(0, 0);
+  });
+  root.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-unlock]');
+    if (!f) return;
+    e.preventDefault();
+    var pass = f.elements.pass.value;
+    if (pass) unlock(pass);
+  });
+  window.addEventListener('hashchange', function () {
+    render();
+    if (!location.hash && state.scroll) window.scrollTo(0, state.scroll);
+  });
+
+  fetch('data.json', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (data) {
+    generated = data.generated_at;
+    pushInfo = data.push || {};
+    accountInfo = data.account || {};
+    privBlob = data.private || null;
+    state.hideJoined = store('hideJoined') === '1';
+    // On by default; only an explicit switch-off ("0") shows segment challenges.
+    state.hideSegments = store('hideSegments') !== '0';
+    lastVisit = store('lastVisit');
+    store('lastVisit', new Date().toISOString());
+    var now = new Date();
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    items = (data.challenges || []).map(function (c) { return prepare(c, today); });
+    return unlockWithStoredKey().then(render);
+  }).catch(function (err) {
+    root.innerHTML = '<p class="error">Couldn\'t load the challenge list (' + esc(err.message) + '). Reload the page to try again.</p>';
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+    if (pushSupported) navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      if (sub) { state.sub = JSON.stringify(sub); if (location.hash === '#notifications') render(); }
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
